@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-- [修复] 修复大盘复盘执行期间长期停留在 `processing (10%)` 且缺少阶段说明的问题（Fixes #2731）：在 `MarketAnalyzer` 与 `run_market_review` 接入可选、fail-open 的阶段进度回调（覆盖指数/市场统计/板块题材/资讯检索/等待 LLM 生成/整理报告/保存与推送，多市场顺序执行按 `[15, 88]` 单调分段并附市场前缀），后台任务通过 `TaskQueue.update_task_progress` 实时推进进度并广播 SSE；`GET /api/v1/analysis/status/{task_id}` 新增可选 `message` 字段，Web 首页大盘复盘轮询提示同步展示当前阶段说明与实时百分比。
+- [修复] 修复大盘复盘执行期间长期停留在 `processing (10%)` 且缺少阶段说明的问题（Fixes #2731）：在 `MarketAnalyzer` 与 `run_market_review` 接入可选、fail-open 的阶段进度回调（覆盖指数/市场统计/板块题材/资讯检索/等待 LLM 生成/整理报告/保存与推送，多市场顺序执行按 `[15, 88]` 单调分段并附市场前缀），后台任务通过 `TaskQueue.update_task_progress` 实时推进进度并广播 SSE；`GET /api/v1/analysis/status/{task_id}` 新增可选 `message` 字段，Web 首页轮询与任务面板按当前界面语言本地化阶段文案，并对重叠轮询、延迟响应与任务列表快照增加单调进度及终态保护，防止进度回退或清空已完成报告。
 
 - [改进] A 股大盘复盘优先展示题材涨跌榜，过滤宽泛概念、平盘及反向条目，概念行情超时或无有效题材时自动降级东方财富板块异动样本并标注口径，两路均不可用时回退行业参考；Web、IM Markdown 推送与分享图统一使用「题材 / 领涨题材 Top 5 / 领跌题材 Top 5」口径并自动净化旧历史复盘脏表。
 - [修复] 修复 Anthropic Claude 5+ 系列模型因请求携带已弃用 `temperature` 参数失败的问题（Fixes #2712）：在 `src/llm/generation_params.py` 为 Claude 5+ 系列省略 `temperature`（保留 Claude 3/4 行为），并在 `src/llm/errors.py` 识别参数 `deprecated` 报错以触发一次性去掉参数重试与缓存自愈。
